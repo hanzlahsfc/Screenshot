@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Full Page Screenshot",
+  "version": "1.0.0",
+  "description": "Capture the full webpage or just the visible area. Preview it, copy to clipboard, and download as PNG.",
+  "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage", "clipboardWrite"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Take a screenshot"
+  },
+  "commands": {
+    "capture-full": {
+      "suggested_key": { "default": "Ctrl+Shift+S" },
+      "description": "Capture full page"
+    },
+    "capture-visible": {
+      "suggested_key": { "default": "Ctrl+Shift+L" },
+      "description": "Capture visible area"
+    }
+  },
+  "minimum_chrome_version": "102"
+}
