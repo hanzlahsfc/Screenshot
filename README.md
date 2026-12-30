@@ -1,68 +1,75 @@
-# Full Page Screenshot (Chrome Extension)
+# Full Page Screenshot
 
-Capture the **entire webpage** or just the **visible area** as a PNG — preview it, copy it straight to your clipboard, or download it.
+Chrome extension that captures a full webpage or the visible viewport as a PNG, then opens a viewer to preview, copy, or download the image.
 
-Built with Chrome Manifest V3. No external permissions beyond what's needed, no data leaves your browser.
+![Viewer showing a captured page with copy, download, and open-original actions](docs/viewer.png)
+
+<p>
+  <img src="docs/popup.png" alt="Extension popup with full-page and visible-area capture buttons" width="300" />
+</p>
 
 ## Features
 
-- **Full page capture** — automatically scrolls the page and stitches every viewport into one tall PNG
-- **Visible area capture** — instant screenshot of what's currently on screen
-- **HiDPI / Retina support** — respects `devicePixelRatio`, so shots are crisp on scaled displays
-- **Viewer page** — every capture opens in a built-in viewer with:
-  - **Copy image** — puts the PNG directly on the clipboard (paste into Slack, Word, Paint…)
-  - **Download PNG**
-  - **Open original** — raw image in its own tab
-  - Click the image to toggle *fit-width* ↔ *actual size*
-  - Keeps your last 5 screenshots
-- **Keyboard shortcuts** for hands-free capturing
-- **Progress pill** shown on the page while a full-page capture runs
+- Capture the full page by scrolling the document and stitching each viewport into one PNG
+- Capture the visible area in a single step
+- Preview the result in a built-in viewer that shows the image dimensions
+- Copy the PNG to the clipboard, download it, or open the original image in a new tab
+- Click the preview to switch between fit-to-width and actual size
+- Keyboard shortcuts: <kbd>Ctrl+Shift+S</kbd> for a full page and <kbd>Ctrl+Shift+L</kbd> for the visible area
+- Progress pill on the page while a full-page capture runs
+- Last 5 captures kept in local extension storage
 
-## Installation
+## Tech stack
 
-1. Download or clone this repo
-2. Open `chrome://extensions` in Chrome (or Edge/Brave)
-3. Enable **Developer mode** (top-right)
-4. Click **Load unpacked** and select the project folder
-5. Pin the extension from the puzzle-piece menu
+- JavaScript, HTML, and CSS
+- Chrome Extensions Manifest V3 (Chrome 102+)
+- `chrome.tabs.captureVisibleTab` for viewport capture
+- `OffscreenCanvas` for stitching full-page slices
+- `chrome.storage.local` for recent captures
 
-> If you move the folder later, remove the extension and load it again from the new path.
+## Setup
+
+1. Clone this repository
+2. Open `chrome://extensions`
+3. Enable **Developer mode**
+4. Click **Load unpacked** and select the repository folder
+5. Pin **Full Page Screenshot** from the extensions menu
+
+The extension runs in the browser. It has no API keys, environment variables, or server to configure. Captures stay in local extension storage.
+
+If you move the folder later, remove the extension and load it again from the new path.
 
 ## Usage
 
 | Action | How |
-|---|---|
-| Full page screenshot | Popup → **Capture full page**, or press <kbd>Ctrl+Shift+S</kbd> |
-| Visible area screenshot | Popup → **Capture visible area**, or press <kbd>Ctrl+Shift+L</kbd> |
-| Copy result | Viewer page → **Copy image** |
-| Save result | Viewer page → **Download PNG** |
+| --- | --- |
+| Full page screenshot | Popup → **Capture full page**, or <kbd>Ctrl+Shift+S</kbd> |
+| Visible area screenshot | Popup → **Capture visible area**, or <kbd>Ctrl+Shift+L</kbd> |
+| Copy result | Viewer → **Copy image** |
+| Save result | Viewer → **Download PNG** |
+| Open raw PNG | Viewer → **Open original** |
 | Zoom | Click the image |
 
 Shortcuts can be remapped at `chrome://extensions/shortcuts`.
 
-## How full-page capture works
+## Permissions
 
-1. A content script scrolls to the top, forces lazy images to load, and reports page geometry (scroll height, viewport size, device pixel ratio)
-2. The background service worker steps down the page, calling `captureVisibleTab` at each position (rate-limited to stay under Chrome's 2 calls/second quota, with automatic retry)
-3. All slices are composited onto one `OffscreenCanvas`, aligned so the bottom edge matches exactly
-4. The final PNG is stored locally and opened in the viewer
+- `activeTab`, `scripting`, `storage`, `unlimitedStorage`, `clipboardWrite`
+- Host access to `<all_urls>` so the content script can scroll and measure the current page
 
 ## Limitations
 
-- Chrome blocks captures of internal pages (`chrome://`, Chrome Web Store, other extensions)
-- Elements with `position: fixed` / `position: sticky` (e.g. sticky headers) repeat in each slice of full-page captures — inherent to scroll-and-stitch techniques
-- Pages that scroll inside inner containers (not the document) won't capture fully
+- Chrome blocks captures of internal pages such as `chrome://`, the Chrome Web Store, and other extensions
+- Fixed or sticky elements, including the capture progress pill, can repeat in full-page captures
+- Pages that scroll inside an inner container may not capture fully
 
-## Files
+## Project layout
 
 ```
-├── manifest.json    Extension config (MV3)
+├── manifest.json    Extension config (Manifest V3)
 ├── background.js    Service worker: capture loop, stitching, storage
-├── content.js       Page-side scrolling + progress overlay
-├── popup.html/js    Toolbar popup UI
-├── viewer.html/js   Screenshot preview, copy & download
+├── content.js       Page scrolling and progress overlay
+├── popup.html/js    Toolbar popup
+├── viewer.html/js   Preview, copy, and download
+└── docs/            README screenshots
 ```
-
-## License
-
-MIT
